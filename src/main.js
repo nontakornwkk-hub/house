@@ -26,7 +26,8 @@ const save = () => history.replaceState(null, '', hash() ? `#${hash()}` : locati
 // ---------- หน้าโหลด: ผังบ้านค่อย ๆ ถูกวาดตามความคืบหน้าจริง ----------
 const intro = drawPlan(); $('#loader-plan').append(intro.svg);
 const strokes = [...intro.svg.querySelectorAll('.lines [pathLength]')]; let shown = 0, target = 0;
-const drawTick = () => { shown += (target - shown) * 0.09; const n = strokes.length; strokes.forEach((e, i) => { const k = Math.max(0, Math.min(1, shown * (n + 5) - i) ); e.style.strokeDashoffset = 1 - k; }); $('#loader-pct').textContent = `${Math.round(shown * 100)}%`; if (!body.classList.contains('ready')) requestAnimationFrame(drawTick); };
+let tickAt = performance.now();
+const drawTick = () => { const now = performance.now(); shown += (target - shown) * (1 - Math.exp(-(now - tickAt) / 170)); tickAt = now; const n = strokes.length; strokes.forEach((e, i) => { const k = Math.max(0, Math.min(1, shown * (n + 5) - i) ); e.style.strokeDashoffset = 1 - k; }); $('#loader-pct').textContent = `${Math.round(shown * 100)}%`; if (!body.classList.contains('ready')) requestAnimationFrame(drawTick); };
 drawTick();
 
 let world, rig, tour = null, hover = null, curRoom = null;
